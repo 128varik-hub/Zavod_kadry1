@@ -1,0 +1,4 @@
+{% load static %}
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Заявки · Завод / Кадры</title><link rel="stylesheet" href="{% static 'staff.css' %}"></head>
+<body><header><nav><strong>Завод / Кадры</strong>{{ user.username }}<form action="/admin/logout/" method="post">{% csrf_token %}<button>Выйти</button></form></nav></header>
+<main><div class="links"><a href="/">← Кадровый состав</a><a href="{% url 'requests_list' %}">Заявки</a></div>{% block content %}{% endblock %}</main></body></html>

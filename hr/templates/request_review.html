@@ -1,0 +1,14 @@
+{% extends 'request_base.html' %}
+{% block content %}
+<div class="row"><div><h1>Заявка №{{ record.pk }} · {{ record.kind }}</h1></div><span class="status {{ record.status }}">{{ record.get_status_display }}</span></div>
+<section class="panel request-panel"><dl class="request-details">
+<div><dt>Сотрудник</dt><dd>{{ record.employee.full_name }}</dd></div><div><dt>Автор заявки</dt><dd>{{ record.author.username }}</dd></div>
+<div><dt>Текущее подразделение и должность (на момент заявки)</dt><dd>{{ record.source_department }} · {{ record.source_position }}</dd></div>
+{% if record.target_department %}<div><dt>Предлагаемое назначение</dt><dd>{{ record.target_department }} · {{ record.target_position }}</dd></div>{% endif %}
+<div class="wide"><dt>Основание</dt><dd>{{ record.reason }}</dd></div></dl>
+{% if record.status == 'pending' %}
+
+<form method="post" class="request-form">{% csrf_token %}{{ form.as_p }}<div class="row"><button class="primary">Подтвердить решение</button><a class="btn" href="{% url 'requests_list' %}">Назад</a></div></form>
+{% else %}<p>Заявка уже рассмотрена. {{ record.comment }}</p><a class="btn" href="{% url 'requests_list' %}">Назад</a>{% endif %}
+</section>
+{% endblock %}

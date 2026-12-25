@@ -1,0 +1,14 @@
+{% extends 'request_base.html' %}
+{% block content %}
+<div class="row"><div><h1>{% if editor %}Заявки подразделений{% else %}Мои заявки{% endif %}</h1></div>
+{% if not editor %}<a class="btn primary" href="{% url 'request_create' %}">＋ Новая заявка</a>{% endif %}</div>
+<form class="panel filters"><label>Статус<select name="status"><option value="">Все заявки</option><option value="pending" {% if status == 'pending' %}selected{% endif %}>На рассмотрении</option><option value="approved" {% if status == 'approved' %}selected{% endif %}>Одобрена</option><option value="rejected" {% if status == 'rejected' %}selected{% endif %}>Отклонена</option></select></label><button class="primary">Показать</button></form>
+{% for r in records %}<section class="panel request-card"><div class="row"><h2>№ {{ r.pk }} · {{ r.kind }}</h2><span class="status {{ r.status }}">{{ r.get_status_display }}</span></div>
+<strong>{{ r.employee.full_name }}</strong>
+<p>{{ r.source_department }} · {{ r.source_position }}{% if r.target_department %} → {{ r.target_department }} · {{ r.target_position }}{% endif %}</p>
+<p>Основание — {{ r.reason }}</p><p>Отправлена {{ r.created_at|date:"d.m.Y H:i" }} · {{ r.author.username }}</p>
+{% if r.reviewed_at %}<p>Решение {{ r.reviewed_at|date:"d.m.Y H:i" }} · {{ r.reviewed_by.username }}{% if r.comment %} — {{ r.comment }}{% endif %}</p>{% endif %}
+{% if r.order %}<p>Создан приказ №{{ r.order.pk }} от {{ r.order.document_date|date:"d.m.Y" }}{% if editor %} · <a href="/admin/hr/hrdocument/{{ r.order.pk }}/change/">Открыть приказ</a>{% endif %}</p>{% endif %}
+{% if editor and r.status == 'pending' %}<div><a class="btn primary" href="{% url 'request_review' r.pk %}">Рассмотреть заявку</a></div>{% endif %}</section>
+{% empty %}<section class="panel request-card"><h2>Заявок пока нет</h2></section>{% endfor %}
+{% endblock %}

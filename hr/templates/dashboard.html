@@ -1,0 +1,25 @@
+{% load static %}
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кадровый учёт завода</title><link rel="stylesheet" href="{% static 'staff.css' %}"></head>
+<body><header><nav><strong><svg viewBox="0 0 40 40" fill="none" stroke="#90d5ff" stroke-width="3" stroke-linejoin="round"><path d="M3 35V6h7l1 15 12-8v8l13-8v22zM10 28h4m4 0h4m4 0h4"/></svg>Завод / Кадры</strong>
+{% if editor %}Кадровик{% else %}Начальник цеха{% endif %} · {{ user.username }}
+<form action="/admin/logout/" method="post">{% csrf_token %}<button>Выйти</button></form></nav></header>
+<main><div class="links"><a href="/">Кадровый состав</a><a href="{% url 'requests_list' %}">Заявки {% if pending_count %}<span class="counter">{{ pending_count }}</span>{% endif %}</a>{% if editor %}<a href="/admin/hr/employee/">Карточки сотрудников</a><a href="/admin/hr/department/">Подразделения</a><a href="/admin/hr/position/">Должности и оклады</a><a href="/admin/hr/hrdocument/">Журнал приказов</a>{% endif %}</div>
+<div class="row"><div><h1>Кадровый состав</h1></div>
+{% if editor %}<a class="btn primary" href="/admin/hr/employee/add/">＋ Добавить сотрудника</a>{% else %}<a class="btn primary" href="{% url 'request_create' %}">＋ Отправить заявку</a>{% endif %}</div>
+{% if editor %}<section class="stats">
+<article>В штате<b>{{ count }}</b><svg viewBox="0 0 48 48" stroke="white" fill="none" stroke-width="3"><circle cx="18" cy="15" r="8"/><path d="M4 41v-4a14 12 0 0 1 28 0v4M31 8a8 8 0 0 1 0 15M35 28q8 2 8 13"/></svg></article>
+<article>Средний оклад<b>{% if count %}{{ avg|floatformat:"-2g" }} ₽{% else %}—{% endif %}</b></article>
+<article>Минимальный оклад<b>{% if count %}{{ low|floatformat:"-2g" }} ₽{% else %}—{% endif %}</b></article>
+<article>Максимальный оклад<b>{% if count %}{{ high|floatformat:"-2g" }} ₽{% else %}—{% endif %}</b></article></section>{% else %}<section class="chief-stats"><article>Сотрудников в штате<b>{{ count }}</b></article><article>Численность по должностям{% for name, n in job_counts %}<div class="job-line"><span>{{ name }}</span><strong>{{ n }}</strong></div>{% empty %}<p>Нет работающих сотрудников</p>{% endfor %}</article><article>Заявки на рассмотрении<b>{{ pending_count }}</b></article></section>{% endif %}
+<section class="panel"><button hidden form="filters">Применить</button><div class="tools"><h2>Сотрудники · {{ rows|length }}</h2>
+<button form="filters" name="csv">↓ Скачать отчёт CSV</button></div>
+<form id="filters" class="filters">
+<label>Поиск по ФИО<input name="q" placeholder="Фамилия, имя или отчество" value="{{ q }}"></label>
+<label>Подразделение<select name="dept"><option value="">Все доступные цеха</option>{% for d in departments %}<option value="{{ d.pk }}" {% if selected == d.pk|stringformat:"s" %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></label>
+<label>Сортировка<select name="sort"><option value="full_name">По фамилии</option><option value="-hire_date" {% if sort == '-hire_date' %}selected{% endif %}>Сначала новые</option><option value="position__name" {% if sort == 'position__name' %}selected{% endif %}>По должности</option></select></label>
+<button class="primary">Применить</button><a class="btn" href="/">Сбросить</a></form>
+<div class="scroll"><table><thead><tr><th>ФИО</th><th>Подразделение</th><th>Должность</th><th>Дата приёма</th><th>Статус</th></tr></thead><tbody>
+{% for p in rows %}<tr><td>{% if editor %}<a href="/admin/hr/employee/{{ p.pk }}/change/">{{ p.full_name }}</a>{% else %}{{ p.full_name }}{% endif %}</td><td data-title="Цех">{{ p.department }}</td><td data-title="Должность">{{ p.position }}</td><td data-title="Дата приёма">{{ p.hire_date|date:"d.m.Y" }}</td><td>{% if p.last_order == 'Увольнение' %}<span class="status out">Уволен</span>{% else %}<span class="status">В штате</span>{% endif %}</td></tr>{% empty %}<tr><td colspan="5">Нет записей по выбранным условиям.</td></tr>{% endfor %}
+</tbody></table></div></section>
+</main></body></html>

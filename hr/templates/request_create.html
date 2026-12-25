@@ -1,0 +1,19 @@
+{% extends 'request_base.html' %}
+{% block content %}
+<div class="row"><div><h1>Новая кадровая заявка</h1></div></div>
+<section class="panel request-panel"><form method="post" class="request-form">{% csrf_token %}{{ form.as_p }}
+<div class="row"><button class="primary">Отправить кадровику</button><a class="btn" href="{% url 'requests_list' %}">Отмена</a></div></form></section>
+<script>
+const kind = document.getElementById('id_kind');
+function update(){
+ const transfer = kind.value === 'Перевод';
+ for(const id of ['id_target_department','id_target_position']){
+  const input=document.getElementById(id);
+  input.closest('p').hidden=!transfer;
+  input.disabled=!transfer;
+ }
+}
+kind.addEventListener('change',update);update();
+</script>
+<style>.request-form p[hidden]{display:none}</style>
+{% endblock %}

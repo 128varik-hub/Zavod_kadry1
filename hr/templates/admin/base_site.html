@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% block branding %}<a style="color:white;font-size:22px;font-weight:600" href="/">{% if user.is_authenticated %}← К сводке{% else %}Завод / Кадры{% endif %}</a>{% endblock %}
+{% block extrastyle %}{{ block.super }}
+<style>
+:root,html[data-theme]{--header-bg:#142946;--primary:#195bc8;--default-button-bg:#195bc8;--secondary:#142946;--button-bg:#195bc8;--button-hover-bg:#124498;--breadcrumbs-bg:#234673}
+body,body td,body th,body label,body input,body select,body textarea,body .form-row,body .aligned label,body .submit-row input,body .button,body #changelist table tbody tr th,body #changelist table tbody tr td,body #toolbar input[type=submit]{font-size:18px!important;line-height:1.45}
+body #header,body div.breadcrumbs{padding:16px 4%}
+body #user-tools,body #user-tools button,body .object-tools a,body .module h2,body .module caption,body div.breadcrumbs,body #changelist-filter li,body #changelist-filter h3,body .help,body #changelist .actions label,body .submit-row a.deletelink,body .select2-container{font-size:16px!important;text-transform:none;letter-spacing:normal}
+body h1{font-size:30px;font-weight:600}body td,body th{padding:13px}
+body select,body input[type=text],body input[type=password]{border-radius:7px;min-height:42px}
+body .aligned label{width:205px}
+body.login #container{width:min(460px,92vw);min-width:0;border-radius:16px;box-shadow:0 12px 50px #12274918}
+body.login #content{padding:28px}body.login #header{padding:22px}
+body.login .submit-row input{width:100%;height:50px;border-radius:9px}
+body .submit-row input{height:auto;min-height:44px}
+@media(max-width:767px){body .aligned label{width:auto}body #content{padding:14px}}
+</style>{% endblock %}
+{% block content_title %}{% if not user.is_authenticated %}<h1>Вход в систему</h1>{% else %}{{ block.super }}{% endif %}{% endblock %}
